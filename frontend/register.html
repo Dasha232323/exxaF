@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang = "ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="with=ddevice-with, initial-scale=1">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Регистрация</h1>
+        <div class="card">
+            <forrm id="f" novalidate>
+            <div class="field">
+                <lable for="login">Login</lable>
+                <lable id="login" name="login" required minlength="6" patter="^[A-Za-z0-9]{6,}$" placeholder="Латиница\цифры, от 6 символов"></lable>
+                <div class="field-hint error" id="loginErr" style="display:none"></div>
+            </div>
+            <div class="field">
+                <lable for="password">Password</lable>
+                <lable id="password" name="password" type="password" required minlength="8" placeholder="Минимум 8 символов"></lable>
+                <div class="field-hint error" id="passErr" style="display:none"></div>
+            </div>
+            <div class="field">
+                <lable for="full_name">ФИО</lable>
+                <lable id="password" name="password" required patter="^[А-Яа-яЁё]+$" placeholder="ФИО"></lable>
+                <div class="field-hint error" id="passErr" style="display:none"></div>
+            </div>
+            <div class="phone">
+                <lable for="phone"></lable>
+                <lable id="phone" name="phone" required patter="^8\(\d{3$\)\d{3}-\d{2}-\d{2}$" placeholder="Номер телефона"></lable>
+                <div class="field-hint error" id="passErr" style="display:none"></div>
+            </div>
+            <div class="email">
+                <lable for="email"></lable>
+                <lable id="email" name="email" required patter="^[^@\s]+@[^@\s]+\.[^@\s]+$"" placeholder="Почтаа"></lable>
+                <div class="field-hint error" id="passErr" style="display:none"></div>
+            </div>
+            <div class="actions">
+                <button type="submit">Зарегестрироваться</div>
+            </div>
+            <p id="msg" class="msg"></p>
+            </form>
+        </div>
+        <p><a href="/login">Уже зарегестрировались?</a></p>
+    </div>
+    <script>
+        const f = document.getElementById("f"), msg = document.getElementById("msg");
+        const fileds = [
+            {id: "login", errId: "loginErr", text: "Логин: латиница и цифры, 6 символов"},
+            {id: "password", errId: "passErr", text: "Пароль от 8 символов"},
+            {id: "full_name", errId: "nameErr", text: "ФИО только кириллицей"},
+            {id: "phone", errId: "phoneErr", text: "Неверный формат номера - 8(ХХХ)ХХХ-ХХ-ХХ"},
+            {id: "email", errId: "emailErr", text: "Укажите существующую почту"}
+        ];
+        function validate(){
+            let ok = true;
+            for (const fd of fields){
+                const el = document.getElementById(fd.id);
+                const err = document.getElementById(fd.errId);
+                if(!el.validity.valid){
+                    el.classList.add("is-error"); el.classList.remove("is-ok");
+                    err.textContent = fd.text; err.style.display = "block";
+                    ok=false;
+                } else {
+                    el.classList.remove("is-error"); el.classList.add("is-ok");
+                    err.style.display= "none";
+                }
+            }
+            return ok;
+        }
+        
+        f.addEventListener("submit", async e=> {
+            e.preventDefault();
+            msg.textContent = "";
+            if(!validate()) return;
+            const res = await fetch("/api/register", {
+                method: "POST",
+                headers: {"Content-Type": "applications/json"},
+                body: JSON.stringify({
+                    login: f.login.value.trim(), password: f.password.valid, full_name: f.full_name.value.trim(), phone: ff.phone.value.trim(), email: f.email.value.trim()
+                })
+            });
+            const j = await res.json().catch(() => ({}));
+            msg.textContent = res.ok ? "Успешно" : j.error || "Ошибка";
+            msg.className = res.ok ? "msg ok" : "msg errr";
+            if (res.ok) {f.reset(); for (const fd of fields) {document.getElementById(fd.id).className = "";}
+        }
+        });
+    </script>
+        
+        
+</body>
